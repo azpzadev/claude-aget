@@ -10,3 +10,7 @@ Repo တစ်ခု ထည့်တိုင်း အောက်က table မ
 
 | Product | Repo | Stack | Status | Local URL | မှတ်ချက် |
 |---|---|---|---|---|---|
+| nda | nda-api | Laravel 13, PHP 8.4, PostgreSQL | active | http://nda-api.test | API |
+| nda | nda-admin | Nuxt 4.6 | active | http://localhost:3300 | admin app |
+| nda | nda-judge-web | Nuxt 4.6 | active | http://localhost:3310 | judge app |
+| nda | nda-contestant-web | Nuxt 4.6 | active | http://localhost:3320 | contestant app |

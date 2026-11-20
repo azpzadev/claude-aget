@@ -14,3 +14,6 @@ Repo တစ်ခု ထည့်တိုင်း အောက်က table မ
 | nda | nda-admin | Nuxt 4.6 | active | http://localhost:3300 | admin app |
 | nda | nda-judge-web | Nuxt 4.6 | active | http://localhost:3310 | judge app |
 | nda | nda-contestant-web | Nuxt 4.6 | active | http://localhost:3320 | contestant app |
+| hardwaremart | hardwaremart-api | Laravel 12, PHP 8.3+, PostgreSQL | active | http://hardwaremart-api.test | API (GitHub HardwareMart) |
+| hardwaremart | hardwaremart-gateway | Laravel 12, PHP 8.3+, PostgreSQL | active | http://hardwaremart-gateway.test | SAP B1 middleware (GitHub HardwareMartMiddleware) |
+| myanmarpost | myanmarpost-api | Laravel 12, PHP 8.3+, Vue 3, PostgreSQL | active | http://myanmarpost-api.test | EPost monolith — API + Vue SPA (GitHub myanmarpost) |

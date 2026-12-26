@@ -58,7 +58,7 @@ Set the ground truth before anyone touches code. Run these in parallel:
 Produce a short **Project Profile + Bug Context** (Laravel version, conventions, test framework, suspected location, expected vs actual behavior) and feed it into every later agent's prompt. **Do not continue until recon is done.**
 
 ### Phase 1 — DIAGNOSE  (1 agent) — with approval gate
-Launch the **laravel-planner** subagent (read-only investigator) with the bug report + Project Profile. Its job is NOT to plan a feature — instruct it to:
+Launch the **az-lara-planner** subagent (read-only investigator) with the bug report + Project Profile. Its job is NOT to plan a feature — instruct it to:
 - Trace the code path and find the **root cause** (not just the symptom). State it in one sentence: "The bug is X because Y at `file:line`."
 - Propose a **minimal fix plan** that fits the project's conventions, plus the blast radius (what else touches this code).
 - Flag if the symptom has **multiple root causes** or if the report is actually two bugs.
@@ -66,14 +66,14 @@ Launch the **laravel-planner** subagent (read-only investigator) with the bug re
 **Interactive mode:** show the user the root-cause finding + proposed fix and **ask for approval before changing code** — fixing the wrong cause wastes the whole cycle. **`--auto` mode:** log the diagnosis and proceed. Either way, **do not continue until a concrete root cause exists** — if the planner can't find one, stop and report (don't guess-fix).
 
 ### Phase 2 — REPRODUCE  (1 agent, sequential) — RED
-Launch the **laravel-tester** subagent to write a **failing test that reproduces the bug** at the level the root cause lives (feature test for an endpoint, unit test for a method). Then run it and confirm it **fails for the right reason** (the actual bug, not a typo in the test).
+Launch the **az-lara-tester** subagent to write a **failing test that reproduces the bug** at the level the root cause lives (feature test for an endpoint, unit test for a method). Then run it and confirm it **fails for the right reason** (the actual bug, not a typo in the test).
 
 *(If `--test <path>` was given and it already fails for the right reason, use it as the repro and skip writing a new one — but still confirm it's red.)*
 
 **Safety gate:** if the bug **cannot be reproduced**, STOP. A fix you can't prove is a guess. Interactive → tell the user and ask for more detail. `--auto` → abort with a clear "could not reproduce" message. Never proceed to FIX without a red test.
 
 ### Phase 3 — FIX  (1 agent, sequential) — GREEN
-Launch the **laravel-developer** subagent with the root cause + fix plan + the failing test + Project Profile. Instruct it to:
+Launch the **az-lara-developer** subagent with the root cause + fix plan + the failing test + Project Profile. Instruct it to:
 - Apply the **smallest change that fixes the root cause** — match project conventions, no opportunistic refactors.
 - **Record the decision**: what the root cause was, why this fix, any alternative rejected, any assumption — for the bug log.
 - Run the repro test until it's **green**, then run the surrounding/related tests to catch obvious regressions.
@@ -82,12 +82,12 @@ Only ONE writer runs here. Wait for it to finish.
 
 ### Phase 4 — VERIFY  (2 agents IN PARALLEL ⚡)
 Launch these two **in the same message so they run concurrently** — they are read-only and cannot conflict:
-- **azp-code-review** — is the fix correct, minimal, convention-fitting? Did it introduce a new bug, an N+1, or a regression risk?
-- **laravel-security-auditor** — did the fix open a vulnerability (auth bypass, mass assignment, injection)? Bug fixes under time pressure are a classic source of security regressions.
+- **az-lara-code-review** — is the fix correct, minimal, convention-fitting? Did it introduce a new bug, an N+1, or a regression risk?
+- **az-lara-security-auditor** — did the fix open a vulnerability (auth bypass, mass assignment, injection)? Bug fixes under time pressure are a classic source of security regressions.
 Also run the **full related test suite** (`php artisan test --filter <area>` and any touched files' tests) to catch regressions beyond the repro test. Consolidate review + audit + test findings into one de-duplicated list ranked by severity.
 
 ### Phase 5 — FIX²  (1 agent, sequential)
-If VERIFY surfaced Critical/High findings, launch the **laravel-developer** subagent again to apply them surgically, then re-run the repro test + related tests to confirm still green. Skip if VERIFY is clean — and say so. If the fixes were substantial, **re-run the review once more** (cap one extra round).
+If VERIFY surfaced Critical/High findings, launch the **az-lara-developer** subagent again to apply them surgically, then re-run the repro test + related tests to confirm still green. Skip if VERIFY is clean — and say so. If the fixes were substantial, **re-run the review once more** (cap one extra round).
 
 ### Phase 6 — POLISH  (code style + static analysis — do this yourself, no agent)
 Only run tools the project actually has (detected in Phase 0); skip silently any that aren't installed:
@@ -128,7 +128,7 @@ Capture the root cause and the fix from the real diff — never from memory. Thi
 # Bug Fix Log — <short title>
 
 **Date:** <DD/Mon/YYYY>
-**Command:** `/laravel-fix <original arguments>`
+**Command:** `/az-lara-fix <original arguments>`
 **Mode:** <interactive / --auto> <other flags>
 **Quality Gate:** ✅ PASS / ❌ FAIL — `RESULT: ...`
 **Status:** ✅ Fixed / ⚠️ Fixed with open issues / ❌ Failed (rolled back)

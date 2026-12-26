@@ -1,5 +1,5 @@
 ---
-description: Build a complete Laravel feature (CRUD/API/module) — and its UI when the project has a frontend — using a parallel multi-agent team: recon, plan, develop API, test, build UI (ui-developer, 1:1 from reference designs), review + security-audit in parallel, fix, polish, quality-gate, document, then commit/migrate/PR. Supports unattended automation (--auto) and batch builds.
+description: Build a complete Laravel feature (CRUD/API/module) — and its UI when the project has a frontend — using a parallel multi-agent team: recon, plan, develop API, test, build UI (az-lara-ui-developer, 1:1 from reference designs), review + security-audit in parallel, fix, polish, quality-gate, document, then commit/migrate/PR. Supports unattended automation (--auto) and batch builds.
 argument-hint: "<Model> field:type ... | <F-xx backlog id>  [--auto] [--migrate] [--pr|--commit] [--no-ui|--ui-only]   e.g. F-04  or  Product name:string price:decimal --auto --pr"
 ---
 
@@ -47,8 +47,8 @@ The planner and developer **must follow the project's established conventions**,
 RECON ─▶ PLAN ─▶ BUILD ─▶ TEST ─▶ UI BUILD ─▶ │        │ ─▶ FIX ─▶ POLISH ─▶ GATE ─┤             │
 (docs)  (approve) (api)   (api)   (ui-dev,   └─AUDIT ─┘    ▲   (pint+stan  │             ▼
                                    if UI)    (parallel)    │    +lint/tsc)  └─pass/maxN─▶ DOCUMENT ─▶ SHIP ─▶ ✅
-                                                           └── (laravel-developer for API findings,
-                                                                ui-developer for UI findings)
+                                                           └── (az-lara-developer for API findings,
+                                                                az-lara-ui-developer for UI findings)
 ```
 
 The **GATE** is the automation pivot: pass → document + ship; fail → loop back to FIX (bounded, see Phase 7) and, once retries are exhausted, document the open issues and (in `--auto`) roll back. Always DOCUMENT, even on failure.
@@ -65,28 +65,28 @@ Set the ground truth before anyone writes code. Run these in parallel:
 Produce a short **Project Profile** (Laravel version, conventions, API/web, test framework, notable packages, **frontend stack + its check commands + UI reference rules**, or "no UI") and feed it into every later agent's prompt. **Do not continue until recon is done.**
 
 ### Phase 1 — PLAN  (1 agent) — with approval gate
-Launch the **laravel-planner** subagent with the model + fields **and the Project Profile from Phase 0**, instructing it to follow the project's existing conventions (not generic defaults). It returns a build plan (schema, file checklist, security requirements). When UI is on, also tell it to read the reference design for the screen and include a **UI section** in the plan: which screens/components, which API endpoints and fields each one needs (so the API is designed for the screen), and the reference file + line range to port.
+Launch the **az-lara-planner** subagent with the model + fields **and the Project Profile from Phase 0**, instructing it to follow the project's existing conventions (not generic defaults). It returns a build plan (schema, file checklist, security requirements). When UI is on, also tell it to read the reference design for the screen and include a **UI section** in the plan: which screens/components, which API endpoints and fields each one needs (so the API is designed for the screen), and the reference file + line range to port.
 
 **Interactive mode:** show the user a concise summary of the plan (schema + files + key decisions) and **ask the user to approve before building** — a wrong schema caught here saves the whole BUILD/TEST/FIX cycle. Do not proceed to Phase 2 until the user approves (or adjusts). **`--auto` mode:** skip the approval prompt, log the plan summary, and proceed. Either way, **do not continue until the plan exists** — every later agent depends on it.
 
 ### Phase 2 — BUILD  (1 agent, sequential)
-Launch the **laravel-developer** subagent with the full plan **and the Project Profile**. It creates the migration, model, FormRequests, controller, resource, routes, factory — **matching the project's existing conventions**, not generic defaults. Instruct it to **record any notable implementation decisions** (why a pattern was chosen, deviations from the plan, assumptions, trade-offs) and return them — these go into the feature log so future team members understand the choices and the codebase stays consistent. Wait for it to finish — nothing can be tested or reviewed before the code exists. Only ONE writer runs here (no parallel writers on the same files).
+Launch the **az-lara-developer** subagent with the full plan **and the Project Profile**. It creates the migration, model, FormRequests, controller, resource, routes, factory — **matching the project's existing conventions**, not generic defaults. Instruct it to **record any notable implementation decisions** (why a pattern was chosen, deviations from the plan, assumptions, trade-offs) and return them — these go into the feature log so future team members understand the choices and the codebase stays consistent. Wait for it to finish — nothing can be tested or reviewed before the code exists. Only ONE writer runs here (no parallel writers on the same files).
 
 ### Phase 3 — TEST  (1 agent, sequential)
-Launch the **laravel-tester** subagent. It writes + runs feature/unit tests. It may report app bugs as findings — collect them for the FIX phase.
+Launch the **az-lara-tester** subagent. It writes + runs feature/unit tests. It may report app bugs as findings — collect them for the FIX phase.
 
 ### Phase 3b — UI BUILD  (1 agent, sequential — only when UI is on)
-Launch the **ui-developer** subagent in the frontend repo with: the plan's UI section, the API that now exists (routes from `php artisan route:list --path=<prefix>`, the Resource + FormRequest files, error codes, OpenAPI if present), the Project Profile, and the UI reference rules (e.g. "port 1:1 from `<file>` lines A–B; allowed differences only per `docs/ui-port.md`"). It builds the screens, wires them to the API, writes the frontend tests, runs the frontend checks and returns: files changed, endpoints used, **differences from the reference**, and missing API capabilities. Missing API capabilities become findings for the laravel-developer in FIX. It runs **after** TEST so it builds against a tested API; it is the only writer while it runs.
+Launch the **az-lara-ui-developer** subagent in the frontend repo with: the plan's UI section, the API that now exists (routes from `php artisan route:list --path=<prefix>`, the Resource + FormRequest files, error codes, OpenAPI if present), the Project Profile, and the UI reference rules (e.g. "port 1:1 from `<file>` lines A–B; allowed differences only per `docs/ui-port.md`"). It builds the screens, wires them to the API, writes the frontend tests, runs the frontend checks and returns: files changed, endpoints used, **differences from the reference**, and missing API capabilities. Missing API capabilities become findings for the az-lara-developer in FIX. It runs **after** TEST so it builds against a tested API; it is the only writer while it runs.
 
 ### Phase 4 — VERIFY  (2 agents IN PARALLEL ⚡)
 Launch these two **in the same message so they run concurrently** — they are read-only and cannot conflict:
-- **azp-code-review** — quality, bugs, conventions, performance.
-- **laravel-security-auditor** — vulnerabilities.
+- **az-lara-code-review** — quality, bugs, conventions, performance.
+- **az-lara-security-auditor** — vulnerabilities.
 
 When UI is on, give both agents the frontend diff too (review: fidelity to the reference, component reuse, i18n completeness, types, a11y; audit: no tokens or secrets in client code, `v-html` / XSS, data leaking to the wrong audience, CSRF on mutations). Pass both agents the **known-failing tests from Phase 3** (if any) so they don't re-report issues the tests already cover — tell them "tests may currently be red; here are the known failures: <list> — focus on issues *not* already captured by these." Collect both reports plus any tester findings into one consolidated, de-duplicated list, ranked by severity.
 
 ### Phase 5 — FIX  (1 agent, sequential)
-If there are Critical/High findings, launch the **laravel-developer** subagent again with the consolidated **backend** findings to apply fixes surgically; then (never at the same time) the **ui-developer** with the **frontend** findings. Then re-run `php artisan test --filter <Model>` to confirm green. Skip this phase if review + audit + tests are all clean — and say so.
+If there are Critical/High findings, launch the **az-lara-developer** subagent again with the consolidated **backend** findings to apply fixes surgically; then (never at the same time) the **az-lara-ui-developer** with the **frontend** findings. Then re-run `php artisan test --filter <Model>` to confirm green. Skip this phase if review + audit + tests are all clean — and say so.
 
 If the fixes were substantial (touched logic, not just style), **re-run the review one more time** on the changed files to confirm no new issues were introduced — cap this at one extra round so it doesn't loop forever.
 
@@ -134,7 +134,7 @@ Capture exactly what the team did and what code changed, from the real diff — 
 # Feature Log — <Model>
 
 **Date:** <DD/Mon/YYYY>
-**Command:** `/laravel-feature <original arguments>`
+**Command:** `/az-lara-feature <original arguments>`
 **Mode:** <interactive / --auto> <other flags>
 **Quality Gate:** ✅ PASS / ❌ FAIL — `RESULT: <PASS|FAIL> model=<Model> tests=<p>/<t> critical=<n> high=<n>`
 **Status:** ✅ Done / ⚠️ Done with open issues / ❌ Failed (rolled back)
@@ -146,7 +146,7 @@ Capture exactly what the team did and what code changed, from the real diff — 
 - [x] Planned schema & files (planner) — approved by user
 - [x] Built migration, model, requests, controller, routes, factory (developer)
 - [x] Wrote & ran tests — <passing>/<total> (tester)
-- [x] Built UI — <screens> ported from <reference> (ui-developer) — frontend checks <pass/fail> (or "n/a — no UI")
+- [x] Built UI — <screens> ported from <reference> (az-lara-ui-developer) — frontend checks <pass/fail> (or "n/a — no UI")
 - [x] Code review — <N issues, N fixed>
 - [x] Security audit — <N issues, N fixed>
 - [x] Fixes applied (developer)
@@ -207,7 +207,7 @@ Long or unattended runs should announce their result so the user doesn't have to
 - Send a **proactive** notification with the final verdict, model name, test count, and PR URL (if any) — success or failure. For interactive foreground runs this is just the final report; for `--auto`/scheduled/background runs, make it a push so it reaches the user.
 
 ## Parallelism rules (do not break these)
-- Only ONE file-writing agent runs at a time (developer, then tester, then ui-developer). Never two writers at once, even across repos.
+- Only ONE file-writing agent runs at a time (developer, then tester, then az-lara-ui-developer). Never two writers at once, even across repos.
 - Read-only agents (review + audit) ALWAYS run in parallel — launch them in a single message with two agent calls.
 - Plan → Build → Test are strictly sequential; each needs the previous output.
 

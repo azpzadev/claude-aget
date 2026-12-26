@@ -12,7 +12,7 @@ Parse out the flags below, then treat whatever remains as the **scope** (a path,
 
 ## Run modes & flags (parse these out first)
 
-- **`--fix`** — After Phase 1's report is produced **and approved**, allow the **`laravel-developer`** agent to fix **Critical/High** findings only, then re-audit the changed files. **Without this flag the entire run is read-only** — it reports and never touches code. Phase 2 is **always** read-only regardless of this flag.
+- **`--fix`** — After Phase 1's report is produced **and approved**, allow the **`az-lara-developer`** agent to fix **Critical/High** findings only, then re-audit the changed files. **Without this flag the entire run is read-only** — it reports and never touches code. Phase 2 is **always** read-only regardless of this flag.
 - **`--phase=1`** / **`--phase=2`** — Run only that phase. Default: run **Phase 1 then Phase 2**.
 - **`--out=<dir>`** — Where to write the reports. Default `docs/agent-workflow/` (per this repo's CLAUDE.md §5). The user's original ask referenced `../SECURITY-REPORT-*.md` *outside* the repo — only write outside the project if they pass an explicit `--out`, and warn that files outside the repo won't be committed.
 - **`--commit`** / **`--pr`** — On completion, commit the reports (and any `--fix` changes) — `--pr` also opens a GitHub PR via `gh`. Without either, leave everything in the working tree.
@@ -57,7 +57,7 @@ Run in parallel:
 Build the **Project Profile** and continue.
 
 ### Phase 1 — AUDIT  (parallel read-only auditors ⚡) → REPORT-1
-Launch **`laravel-security-auditor`** subagents **in one message so they run concurrently** — they are read-only and cannot conflict. Split the OWASP surface across them by domain group so each goes deep rather than skimming everything:
+Launch **`az-lara-security-auditor`** subagents **in one message so they run concurrently** — they are read-only and cannot conflict. Split the OWASP surface across them by domain group so each goes deep rather than skimming everything:
 
 - **Auditor A — Injection & access:** SQLi, Code/Command Injection, LFI/RFI, Path Disclosure, Directory Traversal, IDOR / broken access control.
 - **Auditor B — Input/output & files:** XSS (reflected/stored/DOM — distinguish input allow-listing from output encoding), Arbitrary File Upload, mass assignment, mass data exposure.
@@ -67,13 +67,13 @@ Pass each the **Project Profile** and the scope. Each returns findings ranked **
 
 Consolidate all findings into one **de-duplicated, severity-ranked** list and **write REPORT-1** (format below). In interactive mode, show the user the Critical/High summary.
 
-### Phase 1b — FIX  (only with `--fix`; needs approval) → laravel-developer
+### Phase 1b — FIX  (only with `--fix`; needs approval) → az-lara-developer
 Skip entirely unless `--fix` is set. **Interactive:** show the Critical/High findings and **ask the user to approve** before any edit. **`--fix --auto`:** proceed but still never touch Medium/Low.
 
-Launch the **`laravel-developer`** subagent with the approved **Critical/High** findings to fix them surgically (Laravel idioms: bound queries, FormRequest validation, Policies/Gates, `throttle`, `config/session.php`, security-header middleware). Then re-launch the auditor on the **changed files only** to confirm each fix closed the hole and introduced nothing new. Update REPORT-1 with a **Status** column (Open / Fixed / Verified). Cap fix→re-audit at **2 rounds** so it can't loop. The auditor never edits; only the developer does.
+Launch the **`az-lara-developer`** subagent with the approved **Critical/High** findings to fix them surgically (Laravel idioms: bound queries, FormRequest validation, Policies/Gates, `throttle`, `config/session.php`, security-header middleware). Then re-launch the auditor on the **changed files only** to confirm each fix closed the hole and introduced nothing new. Update REPORT-1 with a **Status** column (Open / Fixed / Verified). Cap fix→re-audit at **2 rounds** so it can't loop. The auditor never edits; only the developer does.
 
 ### Phase 2 — EVASION & BYPASS AUDIT  (parallel read-only auditors ⚡ — NEVER fixes) → REPORT-2
-This phase **only reports** — it must not change code even when `--fix` was passed. Launch **`laravel-security-auditor`** subagents in parallel, each told to assume an attacker is actively trying to **defeat existing filters/validation**, and to evaluate — for each control found in Phase 1 — *whether it can be evaded*:
+This phase **only reports** — it must not change code even when `--fix` was passed. Launch **`az-lara-security-auditor`** subagents in parallel, each told to assume an attacker is actively trying to **defeat existing filters/validation**, and to evaluate — for each control found in Phase 1 — *whether it can be evaded*:
 
 1. **XSS** — encoding gaps, `{!! !!}`, attribute/JS/URL contexts, mutation/DOM sinks, SVG/`mXSS`, double-encoding, polyglots.
 2. **SQL Injection** — second-order/stored, JSON-path & `whereRaw` sinks, `LIKE`/wildcard & column-name injection, mass-assignment-driven queries.
@@ -98,7 +98,7 @@ Run `mkdir -p <out>` first. Files: `<YYYY-MM-DD>-Security-Phase1.md` and `<YYYY-
 # Security Audit — Phase <1|2> (<Findings | Evasion & Bypass>)
 
 **Date:** <DD/Mon/YYYY>
-**Command:** `/laravel-security-audit <original arguments>`
+**Command:** `/az-lara-security-audit <original arguments>`
 **Mode:** <read-only / --fix> · **Scope:** <paths audited>
 **Verdict:** <N Critical · N High · N Medium · N Low>   |   <Phase 2: N Evadable · N Absent controls>
 
@@ -127,7 +127,7 @@ Tell the user the full path of each file written.
 
 ## Parallelism & safety rules (do not break)
 - Auditors are **read-only** → always launch the domain auditors **in parallel** (one message, multiple agent calls). They can never conflict.
-- **Only the `laravel-developer` agent may edit code, and only in Phase 1b under `--fix` after approval.** Auditors never fix.
+- **Only the `az-lara-developer` agent may edit code, and only in Phase 1b under `--fix` after approval.** Auditors never fix.
 - **Phase 2 never edits anything**, even with `--fix`.
 - Map every OWASP check to Laravel reality (the table above) before reporting — no generic-PHP false positives.
 - Verify before reporting: read the actual line, trace where input enters and lands, and confirm no mitigating control (global policy, middleware, observer) exists elsewhere. Never invent findings to look thorough; if a phase is clean, say so plainly.

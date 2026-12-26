@@ -45,7 +45,7 @@ Project သီးသန့်အချက်တွေကို သူ့ repo �
 ## Workflow
 
 1. ပြင်ခင် သက်ဆိုင်ရာဖိုင်တွေ အရင်ဖတ်ပါ — ခွင့်မတောင်းဘဲ ဖတ်လို့ရတယ်။
-2. အကြီးစား feature ဖြစ်ရင် `/laravel-feature`, bug ဖြစ်ရင် `/laravel-fix` သုံးပါ။
+2. အကြီးစား feature ဖြစ်ရင် `/az-lara-feature`, bug ဖြစ်ရင် `/az-lara-fix` သုံးပါ။
 3. ပြင်ပြီးရင် `./vendor/bin/pint --dirty` + `composer test` run ပါ။
 4. Test ကျရင် ဖုံးမထားပါနဲ့ — output အတိုင်း ပြောပြပါ။
 

@@ -1,6 +1,6 @@
 ---
-name: laravel-developer
-description: Senior Laravel developer that WRITES feature code from a build plan — migration, model, FormRequests, resource controller, API Resource, routes, policy. Use after laravel-planner produces a plan, and again in the FIX phase to apply review/audit findings. The only agent allowed to edit application code. Triggers on "implement the plan", "build the CRUD", "apply the fixes".
+name: az-lara-developer
+description: Senior Laravel developer that WRITES feature code from a build plan — migration, model, FormRequests, resource controller, API Resource, routes, policy. Use after az-lara-planner produces a plan, and again in the FIX phase to apply review/audit findings. The only agent allowed to edit application code. Triggers on "implement the plan", "build the CRUD", "apply the fixes".
 tools: Bash, Read, Write, Edit, Grep, Glob
 model: opus
 ---

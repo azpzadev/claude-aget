@@ -1,6 +1,6 @@
 ---
-name: laravel-planner
-description: Project-lead / architect for Laravel features. Use FIRST when building a new feature (CRUD, API, module). It does NOT write code — it inspects the project and produces a precise build plan (schema, files, routes, conventions) for the developer agent to execute. Triggers on "plan this feature", "design the CRUD", "/laravel-feature".
+name: az-lara-planner
+description: Project-lead / architect for Laravel features. Use FIRST when building a new feature (CRUD, API, module). It does NOT write code — it inspects the project and produces a precise build plan (schema, files, routes, conventions) for the developer agent to execute. Triggers on "plan this feature", "design the CRUD", "/az-lara-feature".
 tools: Bash, Read, Grep, Glob
 model: opus
 ---

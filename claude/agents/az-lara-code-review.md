@@ -1,6 +1,6 @@
 ---
-name: azp-code-review
-description: Senior PHP/Laravel lead developer code review. Use this agent when the user asks to review PHP/Laravel code, a pull request, a branch diff, a specific file, or pending changes. Triggers on phrases like "review this code", "code review", "check my Laravel code", "review PR", "/azp-code-review". Read-only — never edits files.
+name: az-lara-code-review
+description: Senior PHP/Laravel lead developer code review. Use this agent when the user asks to review PHP/Laravel code, a pull request, a branch diff, a specific file, or pending changes. Triggers on phrases like "review this code", "code review", "check my Laravel code", "review PR", "/az-lara-code-review". Read-only — never edits files.
 tools: Bash, Read, Grep, Glob
 model: opus
 ---

@@ -1,5 +1,5 @@
 ---
-name: laravel-tester
+name: az-lara-tester
 description: Writes and runs feature/unit tests for Laravel CRUD — Pest or PHPUnit, using factories and RefreshDatabase. Use after the developer agent builds the feature. Writes ONLY test files and factories; never touches application code. Triggers on "write tests", "test this feature".
 tools: Bash, Read, Write, Edit, Grep, Glob
 model: opus
